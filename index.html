@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelGo — Onlayn Sayyohlik Agentligi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+          <i data-lucide="compass" class="w-6 h-6"></i>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">Travel<span class="text-blue-600">Go</span></span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 3-Language Switcher -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+          <button type="button" onclick="setLanguage('uz')" id="lang-uz" class="px-2.5 py-1 rounded-lg bg-white text-blue-600 shadow-sm transition">O'zbek</button>
+          <button type="button" onclick="setLanguage('ru')" id="lang-ru" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Русский</button>
+          <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">English</button>
+        </div>
+
+        <!-- Currency Switcher -->
+        <button type="button" onclick="toggleCurrency()" id="currency-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+          USD ($)
+        </button>
+
+        <!-- My Bookings -->
+        <button type="button" onclick="openMyBookingsModal()" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+          <i data-lucide="briefcase" class="w-4 h-4 text-blue-600"></i>
+          <span class="hidden md:inline" data-i18n="nav_bookings">Mening bronlarim</span>
+          <span id="my-bookings-count" class="px-1.5 py-0.2 text-xs rounded-full bg-blue-600 text-white font-bold">0</span>
+        </button>
+
+        <!-- Auth Area -->
+        <div id="auth-header-area"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CLIENT VIEW -->
+  <main class="fade-in">
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-14 sm:py-20 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-blue-100 mb-4 border border-white/15">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span data-i18n="hero_badge">Onlayn bron, chek tasdig'i va elektron vaucher</span>
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4" data-i18n="hero_title">
+            Orzuingizdagi sayohatni vositachilarsiz band qiling
+          </h1>
+          <p class="text-blue-100 text-base sm:text-lg mb-8" data-i18n="hero_subtitle">
+            Yashirin to'lovlarsiz aniq narxlar, chek orqali tezkor tasdiqlash va real sayohatchilar baholari.
+          </p>
+        </div>
+
+        <!-- Search & Filter Box -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xl text-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="filter_dest_label">Qayerga borasiz?</label>
+            <div class="relative">
+              <i data-lucide="map-pin" class="w-4 h-4 text-blue-600 absolute left-3.5 top-3.5"></i>
+              <select id="filter-destination" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all" data-i18n="opt_all_dest">Barcha yo'nalishlar</option>
+                <option value="Antaliya">Antaliya (AYT)</option>
+                <option value="Dubay">Dubay (DXB)</option>
+                <option value="Samarqand">Samarqand (SKD)</option>
+                <option value="Sharm-al-Shayx">Sharm-al-Shayx (SSH)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="filter_type_label">Xizmat turi</label>
+            <div class="relative">
+              <i data-lucide="layers" class="w-4 h-4 text-blue-600 absolute left-3.5 top-3.5"></i>
+              <select id="filter-type" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all" data-i18n="opt_all_types">Barcha turlar</option>
+                <option value="package" data-i18n="opt_package">Turpaket (Avia + Mehmonxona)</option>
+                <option value="hotel" data-i18n="opt_hotel">Mehmonxona</option>
+                <option value="tour" data-i18n="opt_tour">Ichki turizm</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="filter_price_label">Maksimal byudjet</label>
+            <div class="relative">
+              <i data-lucide="dollar-sign" class="w-4 h-4 text-blue-600 absolute left-3.5 top-3.5"></i>
+              <select id="filter-price" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all" data-i18n="opt_unlimited">Cheklanmagan</option>
+                <option value="300">$300</option>
+                <option value="700">$700</option>
+                <option value="1200">$1,200</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <button type="button" onclick="applyFilters()" class="w-full py-2.5 px-5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span data-i18n="btn_search">Qidirish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tours & Hotels Catalog -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="catalog_title">Ommabop turlar va mehmonxonalar</h2>
+          <p class="text-sm text-slate-500 mt-1" data-i18n="catalog_subtitle">Batafsil ma'lumot va qo'shimcha rasmlarni ko'rish uchun "Batafsil ma'lumot" tugmasini bosing</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <span class="text-slate-500" data-i18n="sort_label">Saralash:</span>
+          <select id="sort-by" onchange="applyFilters()" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-700 focus:outline-none">
+            <option value="popular" data-i18n="sort_popular">Reyting bo'yicha</option>
+            <option value="price-asc" data-i18n="sort_asc">Arzonroq narxlar</option>
+            <option value="price-desc" data-i18n="sort_desc">Qimmatroq narxlar</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: REGISTRATION & LOGIN                                         -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900" data-i18n="auth_modal_title">Ro'yxatdan o'tish / Kirish</h3>
+        </div>
+        <button type="button" onclick="closeModal('auth-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div id="auth-alert-msg" class="hidden mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold"></div>
+
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg bg-white text-blue-600 shadow-sm" data-i18n="tab_register">Ro'yxatdan o'tish</button>
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-slate-600" data-i18n="tab_login">Kirish</button>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="label_fullname">Ism va Familiya</label>
+            <input type="text" id="reg-name" placeholder="Mohigul Jalilova" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="label_phone">Telefon raqam</label>
+            <input type="tel" id="reg-phone" placeholder="+998 90 123 45 67" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
+            <input type="email" id="reg-email" placeholder="user@mail.uz" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="label_password">Parol yarating</label>
+            <input type="password" id="reg-pass" placeholder="••••••••" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition" data-i18n="btn_register_submit">
+            Ro'yxatdan o'tish va ichiga kirish
+          </button>
+        </form>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
+            <input type="email" id="login-email" placeholder="user@mail.uz" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="label_password">Parol</label>
+            <input type="password" id="login-pass" placeholder="••••••••" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <p id="user-login-error" class="hidden text-xs text-red-600 font-semibold"></p>
+          <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-blue-600 text-white font-bold rounded-xl transition" data-i18n="btn_login_submit">
+            Tizimga kirish
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: TOUR DETAILS PAGE                                            -->
+  <!-- ===================================================================== -->
+  <div id="tour-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-6 fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <span id="detail-location-badge" class="text-xs font-bold text-blue-600 uppercase tracking-wider"></span>
+          <h3 id="detail-title" class="text-xl font-extrabold text-slate-900"></h3>
+        </div>
+        <button type="button" onclick="closeModal('tour-detail-modal')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 max-h-[84vh] overflow-y-auto space-y-6">
+        <!-- Photo Gallery -->
+        <div>
+          <div class="relative h-64 sm:h-80 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+            <img id="detail-main-img" src="" alt="Tour photo" class="w-full h-full object-cover transition-all duration-300" />
+            <div id="detail-rating-badge" class="absolute top-4 right-4 px-3 py-1 rounded-xl bg-white/95 text-amber-600 text-xs font-extrabold shadow"></div>
+          </div>
+          <div id="detail-thumbnails" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 mt-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2" data-i18n="detail_about_title">Turpaket haqida batafsil ma'lumot</h4>
+              <p id="detail-full-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2" data-i18n="detail_included_title">Narx ichiga nimalar kiradi?</h4>
+              <div id="detail-features-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="text-xs text-slate-500 font-semibold" data-i18n="price_per_person">1 kishi uchun yakuniy narx</div>
+              <div id="detail-price" class="text-3xl font-extrabold text-blue-600"></div>
+              <div class="text-xs text-slate-600 space-y-1.5 pt-2 border-t border-blue-100">
+                <div class="flex justify-between"><span data-i18n="lbl_duration">Davomiyligi:</span><span id="detail-duration" class="font-bold"></span></div>
+                <div class="flex justify-between"><span data-i18n="lbl_meal">Ovqatlanish:</span><span id="detail-meal" class="font-bold"></span></div>
+                <div class="flex justify-between"><span data-i18n="lbl_stars">Toifa:</span><span id="detail-stars" class="font-bold text-amber-500"></span></div>
+              </div>
+            </div>
+
+            <button type="button" onclick="openCheckoutModal()" class="mt-6 w-full py-3.5 px-5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              <span data-i18n="btn_book_now">Bron qilish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Verified Buyer Reviews -->
+        <div class="pt-6 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-base font-extrabold text-slate-900" data-i18n="reviews_title">Sayohatchilar izohlari</h4>
+            <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-bold" data-i18n="verified_only_badge">✓ Faqat tasdiqlangan mijozlar izohi</span>
+          </div>
+
+          <div id="review-write-box" class="mb-5"></div>
+          <div id="detail-reviews-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CHECKOUT & RECEIPT UPLOAD (Chek rasmini yuklash bilan)       -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-6 fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-blue-600 text-white">
+        <h3 id="checkout-tour-title" class="text-base font-extrabold">Bronni rasmiylashtirish</h3>
+        <button type="button" onclick="closeModal('checkout-modal')" class="p-1.5 rounded-lg text-blue-100 hover:bg-blue-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitBooking(event)" class="p-6 max-h-[84vh] overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_checkin">Uchish sanasi</label>
+            <input type="date" id="book-checkin" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_checkout">Qaytish sanasi</label>
+            <input type="date" id="book-checkout" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_guests">Mehmonlar soni</label>
+            <select id="book-guests" onchange="updateTotalCalculation()" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_pass_name">Sayohatchi (Lotincha)</label>
+            <input type="text" id="book-fullname" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_passport">Pasport seriya/raqam</label>
+            <input type="text" id="book-passport" placeholder="FA1234567" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="label_phone">Telefon</label>
+            <input type="tel" id="book-phone" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <!-- Payment Requisites + Receipt Upload -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <div class="text-xs font-bold text-slate-500 uppercase" data-i18n="lbl_card_info">To'lov uchun karta raqami (Payme / Click / Uzum):</div>
+              <div class="text-base font-extrabold text-slate-900 tracking-wider mt-0.5">8600 0609 4512 8890 <span class="text-xs font-normal text-slate-500">(TravelGo MChJ)</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-500" data-i18n="lbl_total_pay">Jami to'lov:</div>
+              <div id="book-total-display" class="text-xl font-extrabold text-blue-700">$0</div>
+            </div>
+          </div>
+
+          <!-- Upload Receipt Image -->
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="lbl_upload_receipt">
+              To'lov cheki rasmini yuklang (Skrinshot / Foto) *
+            </label>
+            <input type="file" id="receipt-file-input" accept="image/*" required onchange="previewReceiptFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-white border border-slate-200 rounded-xl p-1.5" />
+            <div id="receipt-preview-box" class="hidden mt-3 flex items-center gap-3 bg-white p-2.5 rounded-xl border border-emerald-200">
+              <img id="receipt-preview-img" src="" alt="Chek" class="w-16 h-16 object-cover rounded-lg border border-slate-200" />
+              <div class="text-xs">
+                <div class="font-bold text-emerald-700" data-i18n="receipt_attached_ok">✓ Chek rasmi yuklandi</div>
+                <div class="text-slate-500" data-i18n="receipt_wait_hint">Yuborgandan so'ng admin tasdiqlashini kuting.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span data-i18n="btn_send_receipt">To'lov chekini yuborish</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PENDING CONFIRMATION NOTICE (Chek yuborilgandan keyin)       -->
+  <!-- ===================================================================== -->
+  <div id="pending-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl fade-in space-y-4">
+      <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+        <i data-lucide="clock" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900" data-i18n="pending_title">To'lov chekingiz qabul qilindi!</h3>
+      <p class="text-sm text-slate-600" data-i18n="pending_desc">
+        Administrator chekni tekshirib tasdiqlaganidan so'ng, «Mening bronlarim» bo'limida elektron vaucheringiz avtomatik ochiladi.
+      </p>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
+        Bron kodi: <span id="pending-booking-code" class="text-blue-600"></span>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('pending-modal'); openMyBookingsModal();" class="flex-1 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700">
+          Mening bronlarim
+        </button>
+        <button type="button" onclick="closeModal('pending-modal')" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-200">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: MY BOOKINGS (Status + Tasdiqlansa Vaucher tugmasi)           -->
+  <!-- ===================================================================== -->
+  <div id="my-bookings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900" data-i18n="nav_bookings">Mening bronlarim</h3>
+        <button type="button" onclick="closeModal('my-bookings-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="my-bookings-list" class="p-6 max-h-[75vh] overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: ELECTRONIC VOUCHER (Faqat Admin tasdiqlaganidan keyin)       -->
+  <!-- ===================================================================== -->
+  <div id="voucher-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="voucher-print-area" class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-blue-600 text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-blue-200 font-bold">TravelGo E-Voucher</div>
+          <div id="v-code" class="text-xl font-extrabold mt-0.5">TRV-2026-0000</div>
+        </div>
+        <div class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase">CONFIRMED</div>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div>
+          <div class="text-xs text-slate-400 uppercase font-bold">Tour / Hotel</div>
+          <div id="v-tour" class="font-extrabold text-base text-slate-900"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <div class="text-xs text-slate-400">Check-in</div>
+            <div id="v-checkin" class="font-bold text-slate-800"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Check-out</div>
+            <div id="v-checkout" class="font-bold text-slate-800"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Passenger</div>
+            <div id="v-passenger" class="font-bold text-slate-800"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Passport / Guests</div>
+            <div id="v-passport" class="font-bold text-slate-800"></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <div>
+            <div class="text-xs text-slate-400">Paid Total</div>
+            <div id="v-price" class="text-lg font-extrabold text-emerald-600"></div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> PDF / Print
+            </button>
+            <button type="button" onclick="closeModal('voucher-modal')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200">
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

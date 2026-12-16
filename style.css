@@ -1,0 +1,46 @@
+.fade-in {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tour-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tour-card:hover {
+  transform: translateY(-4px);
+}
+
+.thumb-active {
+  ring: 2px;
+  border-color: #2563eb;
+  transform: scale(0.97);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #voucher-print-area,
+  #voucher-print-area * {
+    visibility: visible;
+  }
+  #voucher-print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1;
+  }
+}
